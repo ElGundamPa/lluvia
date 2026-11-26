@@ -13,13 +13,14 @@ export const ORDEN = { nose: -1, seco: 0, gotitas: 1, lluvia: 2, aguacero: 3 };
 export const peor = (a, b) => (ORDEN[b] > ORDEN[a] ? b : a);
 
 export const AQUI = {
-  seco: { titulo: 'No está lloviendo', consejo: 'Deja la sombrilla en la casa.' },
-  gotitas: { titulo: 'Caen unas gotitas', consejo: 'Nada grave. Una chaqueta no sobra.' },
-  lluvia: { titulo: 'Está lloviendo', consejo: 'Llévate la sombrilla.' },
-  aguacero: { titulo: '¡Se vino el aguacero!', consejo: 'Si puedes, espera bajo techo un rato.' },
-  nose: { titulo: 'Aquí no hay cómo medir', consejo: 'Te mostramos el pronóstico, que es menos seguro.' },
-  cargando: { titulo: 'Mirando el cielo…', consejo: '' },
-  donde: { titulo: '¿Dónde quieres saber?', consejo: 'Escribe una dirección, toca el mapa o usa tu ubicación.' },
+  // Los consejos los dice Stormcito, con su tono paisa.
+  seco: { titulo: 'No está lloviendo', consejo: 'Tranqui, hoy no te mojás. Dejá la sombrilla en la casa.' },
+  gotitas: { titulo: 'Caen unas gotitas', consejo: 'Van dos goticas, nada grave. Una chaqueta no sobra.' },
+  lluvia: { titulo: 'Está lloviendo', consejo: 'Sí está lloviendo, ¡sacá la sombrilla!' },
+  aguacero: { titulo: '¡Se vino el aguacero!', consejo: '¡Pilas! Si podés, esperá bajo techo un ratico.' },
+  nose: { titulo: 'Aquí no hay cómo medir', consejo: 'Por aquí no tengo medidores, así que te cuento lo que dice el pronóstico.' },
+  cargando: { titulo: 'Mirando el cielo…', consejo: 'Stormcito está chismoseando las nubes.' },
+  donde: { titulo: '¿Dónde quieres saber?', consejo: 'Escribí una dirección, tocá el mapa o usá tu ubicación, y Stormcito te cuenta.' },
 };
 
 // Palabra corta para chips y listas.

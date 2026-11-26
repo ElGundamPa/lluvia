@@ -2,11 +2,13 @@
 // - La app (HTML, CSS, JS, librerías) se guarda y se sirve rápido.
 // - Los datos del clima siempre se piden a la red; si no hay red, la app usa
 //   lo último que guardó en el navegador (ver js/datos.js).
-const VERSION = 'llueve-v3';
+const VERSION = 'llueve-v4';
 const APP = [
-  './', 'index.html', 'css/estilos.css', 'manifest.webmanifest', 'icono.svg',
+  './', 'index.html', 'css/estilos.css', 'manifest.webmanifest', 'favicon.png', 'icono-192.png',
   'js/app.js', 'js/config.js', 'js/datos.js', 'js/calor.js', 'js/textos.js',
   'js/personaje.js', 'js/buscar.js', 'js/ruta.js',
+  'img/stormcito/seco.webp', 'img/stormcito/gotitas.webp', 'img/stormcito/lluvia.webp',
+  'img/stormcito/aguacero.webp', 'img/stormcito/no-se.webp', 'img/stormcito/buscando.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
 ];

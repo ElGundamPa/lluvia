@@ -3,7 +3,7 @@ import { CENTRO, RADAR_BOUNDS, RADAR_VIEJO_MIN, MIN_MM, REFRESCO_MS, FUENTES, ME
 import { cargarPluvios, cargarRadar, cargarPronostico, lluviaEn, medirCerca, nombrarPunto, distKm } from './datos.js';
 import { imagenCalor, rgbMm } from './calor.js';
 import { estadoDe, AQUI, CORTO, consejoCamino, horaCO, enCuanto, duracion } from './textos.js';
-import { personaje } from './personaje.js';
+import { personaje, stormcitoMini, precargarStormcito } from './personaje.js';
 import { sugerir, buscar, leerDireccion } from './buscar.js';
 import { obtenerRuta, prepararCamino, evaluarCamino } from './ruta.js';
 
@@ -69,8 +69,9 @@ $('tabCamino').onclick = () => cambiarModo('camino');
 // ---------- Héroe (personaje + veredicto) ----------
 function pintarHeroe(cual, estado, titulo, donde, consejo) {
   const cap = cual === 'aqui' ? 'Aqui' : 'Camino';
+  const caja = $(`pj${cap}`);
+  if (caja.dataset.estado !== estado) { caja.innerHTML = personaje(estado); caja.dataset.estado = estado; }
   $(`hero${cap}`).dataset.estado = estado;
-  $(`pj${cap}`).innerHTML = personaje(estado);
   $(`titulo${cap}`).textContent = titulo;
   $(`donde${cap}`).textContent = donde ?? '';
   $(`consejo${cap}`).textContent = consejo ?? '';
@@ -171,9 +172,11 @@ async function evaluarAqui() {
   const ahora = new Date();
   const bloques = [0, 15, 30, 45].map(min => {
     const t = new Date(ahora.getTime() + min * 60000);
-    return { min, t, est: estadoDe(lluviaEn(serie, t)) };
+    // En "ahora" manda lo que miden los medidores; el pronóstico solo si no hay medición.
+    const est = min === 0 && medido !== 'nose' ? medido : estadoDe(lluviaEn(serie, t));
+    return { min, t, est };
   });
-  $('barras').innerHTML = bloques.map(b => `<div class="barra"><small>${b.min ? `en ${b.min} min` : 'ahora'}</small><span class="ico" aria-hidden="true">${ICONO[b.est]}</span><strong>${CORTO[b.est]}</strong></div>`).join('');
+  $('barras').innerHTML = bloques.map(b => `<div class="barra"><small>${b.min ? `en ${b.min} min` : 'ahora'}</small>${stormcitoMini(b.est)}<strong>${CORTO[b.est]}</strong></div>`).join('');
   const primera = bloques.find(b => b.min > 0 && b.est !== 'seco');
   const despeja = medido !== 'seco' && medido !== 'nose' && bloques.slice(1).every(b => b.est === 'seco');
   $('pronoTexto').textContent = despeja
@@ -399,7 +402,7 @@ function mostrarCamino() {
   $('salidas').innerHTML = r.opciones.map((x, i) => `
     <button type="button" class="salida${mejor && x === mejor && r.opciones[0].estado !== 'seco' ? ' mejor' : ''}" aria-pressed="${i === r.elegida}" data-i="${i}">
       <small>${x.salidaMin ? `En ${x.salidaMin} min` : 'Ahora'}</small>
-      <span class="ico" aria-hidden="true">${ICONO[x.estado]}</span>
+      ${stormcitoMini(x.estado)}
       <strong>${CORTO[x.estado]}</strong>
       <small>llegas ${horaCO(x.llegada)}</small>
     </button>`).join('');
@@ -519,6 +522,7 @@ $('verEstaciones').onchange = ev => ev.target.checked ? capaEstaciones.addTo(map
 
 // ---------- Arranque ----------
 if (DEMO) $('avisoDemo').hidden = false;
+precargarStormcito();
 pintarHeroe('aqui', 'cargando', AQUI.cargando.titulo, '', '');
 pintarHeroe('camino', 'donde', '¿Para dónde vas?', '', 'Pon de dónde sales y a dónde vas. Te decimos si te coge el agua.');
 

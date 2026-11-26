@@ -80,8 +80,8 @@ button, input { font: inherit; color: inherit; }
 .modos button[aria-selected="true"] { background: var(--papel); color: var(--pizarra); box-shadow: 0 1px 4px rgba(38, 49, 61, .15); }
 
 /* ---------- Héroe: personaje + veredicto ---------- */
-.hero { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
-.pj-caja { width: 96px; height: 96px; }
+.hero { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+.pj-caja { width: 112px; height: 112px; }
 .titulo {
   font-family: var(--fuente-titulo);
   font-size: clamp(1.9rem, 8vw, 2.5rem);
@@ -104,21 +104,16 @@ button, input { font: inherit; color: inherit; }
 .hero[data-estado="aguacero"] .titulo { font-stretch: 65%; font-weight: 900; }
 .hero[data-estado="nose"] .titulo, .hero[data-estado="cargando"] .titulo, .hero[data-estado="donde"] .titulo { color: var(--pizarra); }
 
-/* Personaje */
-.pj { width: 100%; height: 100%; overflow: visible; }
-.pj .cuerpo { fill: var(--sol); }
-.pj .cara { fill: var(--cara); stroke: var(--cara); }
-.pj .rayos { fill: var(--sol); transform-origin: 60px 60px; animation: girar 18s linear infinite; }
-.pj .gota { fill: var(--agua); animation: caer 1.4s ease-in infinite; }
-.pj .rayo { fill: var(--chispa); animation: chispa 2.6s steps(1) infinite; }
-.pj .signo { font: 800 28px var(--fuente-titulo); fill: var(--pizarra-suave); }
+/* Stormcito */
+.pj { width: 100%; height: 100%; object-fit: contain; display: block; animation: aparecer .45s cubic-bezier(.3, 1.6, .5, 1); }
 .pj-cargando { animation: flotar 2.4s ease-in-out infinite; }
-@keyframes girar { to { transform: rotate(360deg); } }
-@keyframes caer { 0% { transform: translateY(-6px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
-@keyframes chispa { 0%, 80% { opacity: 0; } 85%, 95% { opacity: 1; } }
-@keyframes flotar { 50% { transform: translateY(-4px); } }
+.pj-aguacero { animation: aparecer .45s cubic-bezier(.3, 1.6, .5, 1), temblar .5s .45s ease-in-out 2; }
+@keyframes aparecer { from { transform: scale(.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes flotar { 50% { transform: translateY(-5px); } }
+@keyframes temblar { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+img.mini { width: 48px; height: 48px; display: block; margin: 2px auto; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) {
-  .pj .rayos, .pj .gota, .pj .rayo, .pj-cargando { animation: none; }
+  .pj, .pj-cargando, .pj-aguacero { animation: none; }
   .titulo { transition: none; }
 }
 
