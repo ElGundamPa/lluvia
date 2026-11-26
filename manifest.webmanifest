@@ -1,0 +1,16 @@
+{
+  "name": "¿Llueve? Valle de Aburrá",
+  "short_name": "¿Llueve?",
+  "description": "¿Está lloviendo en tu casa? ¿Te va a coger el agua en el camino?",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF1F3",
+  "theme_color": "#26313D",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

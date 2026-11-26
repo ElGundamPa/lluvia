@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#26313D">
-<meta name="description" content="¿Está lloviendo dónde estás o a dónde vas en el Valle de Aburrá? Pluviómetros y radar de SIATA, satélite GOES y pronóstico de la próxima hora.">
+<meta name="description" content="¿Está lloviendo en tu casa? ¿Te va a coger el agua en el camino? Respuesta clara para el Valle de Aburrá.">
 <title>¿Llueve?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -14,68 +17,126 @@
 </head>
 <body>
 
-<div id="mapa" role="application" aria-label="Mapa de lluvia. Toca un punto para ver si llueve ahí."></div>
+<div id="mapa" role="application" aria-label="Mapa de lluvia. Toca un punto para saber si llueve ahí."></div>
 
 <div class="linea-radar" id="lineaRadar" hidden>
-  <button id="btnPlay" type="button" aria-label="Animar las últimas 3 horas de radar">▶</button>
+  <button id="btnPlay" type="button" aria-label="Ver cómo se movió la lluvia en las últimas 3 horas">▶</button>
   <input type="range" id="slider" min="0" max="0" value="0" aria-label="Momento del radar">
   <span id="radarHora"></span>
 </div>
 
-<aside class="panel" aria-label="Estado de la lluvia">
+<aside class="panel" aria-label="¿Llueve?">
   <div class="asa" aria-hidden="true"></div>
-  <p class="demo" id="avisoDemo" hidden>Modo demo: la lluvia de este mapa es inventada.</p>
+  <p class="demo" id="avisoDemo" hidden>Modo demo: la lluvia que ves es inventada.</p>
+  <p class="aviso-red" id="avisoRed" hidden></p>
 
-  <section class="veredicto" id="caja" data-estado="cargando" aria-live="polite">
-    <h1 id="veredicto">Mirando…</h1>
-    <p id="lugar"></p>
-    <p id="detalle">Consultando los pluviómetros de SIATA.</p>
-  </section>
-
-  <ul class="lugares" id="lugares" aria-label="Mis lugares"></ul>
-
-  <div class="acciones">
-    <button class="btn prim" id="btnGps" type="button">Usar mi ubicación</button>
-    <button class="btn" id="btnGuardar" type="button" hidden>Guardar este lugar</button>
-    <form class="form-guardar" id="formGuardar" hidden>
-      <input id="nombreLugar" maxlength="30" placeholder="Nombre, por ejemplo Casa" aria-label="Nombre del lugar" required>
-      <button class="btn prim" type="submit">Guardar</button>
-    </form>
+  <div class="modos" role="tablist" aria-label="¿Qué quieres saber?">
+    <button role="tab" id="tabAqui" aria-selected="true" aria-controls="vistaAqui">¿Llueve aquí?</button>
+    <button role="tab" id="tabCamino" aria-selected="false" aria-controls="vistaCamino">¿Me llueve en el camino?</button>
   </div>
 
-  <section class="bloque">
-    <h2>Próxima hora</h2>
-    <div class="barras" id="barras" aria-hidden="true"></div>
-    <p id="pronoTexto">Toca el mapa o usa tu ubicación.</p>
+  <!-- ===================== ¿Llueve aquí? ===================== -->
+  <section id="vistaAqui" role="tabpanel" aria-labelledby="tabAqui">
+    <div class="hero" id="heroAqui" data-estado="cargando" aria-live="polite">
+      <div class="pj-caja" id="pjAqui"></div>
+      <div>
+        <h1 class="titulo" id="tituloAqui">Mirando el cielo…</h1>
+        <p class="donde" id="dondeAqui"></p>
+      </div>
+    </div>
+    <p class="consejo" id="consejoAqui"></p>
+
+    <div class="buscador">
+      <label class="sr" for="q">Busca una dirección o un lugar</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Busca una dirección o un lugar" enterkeyhint="search">
+      <ul class="sugerencias" id="sugQ" role="listbox" hidden></ul>
+    </div>
+
+    <ul class="lugares" id="lugares" aria-label="Mis lugares"></ul>
+    <div class="acciones">
+      <button class="btn" id="btnGps" type="button">📍 Donde estoy</button>
+      <button class="btn" id="btnGuardar" type="button" hidden>⭐ Guardar este lugar</button>
+      <form class="form-guardar" id="formGuardar" hidden>
+        <input id="nombreLugar" maxlength="24" placeholder="Ponle nombre: Casa, Trabajo…" aria-label="Nombre del lugar" required>
+        <button class="btn prim" type="submit">Guardar</button>
+      </form>
+    </div>
+
+    <section class="bloque">
+      <h2>En la próxima hora</h2>
+      <div class="barras" id="barras"></div>
+      <p class="nota" id="pronoTexto">Elige un lugar para ver el pronóstico.</p>
+    </section>
+
+    <details class="bloque" id="detMedidores">
+      <summary id="tituloMedidores">Medidores de lluvia cerca</summary>
+      <p class="nota">Son aparatos de SIATA que miden cuánta agua está cayendo, en milímetros. Entre más alto el número, más fuerte llueve.</p>
+      <table>
+        <thead><tr><th>Dónde</th><th class="num">A qué distancia</th><th class="num">Lluvia</th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- ===================== ¿Me llueve en el camino? ===================== -->
+  <section id="vistaCamino" role="tabpanel" aria-labelledby="tabCamino" hidden>
+    <div class="hero" id="heroCamino" data-estado="donde" aria-live="polite">
+      <div class="pj-caja" id="pjCamino"></div>
+      <div>
+        <h1 class="titulo" id="tituloCamino">¿Para dónde vas?</h1>
+        <p class="donde" id="dondeCamino"></p>
+      </div>
+    </div>
+    <p class="consejo" id="consejoCamino">Pon de dónde sales y a dónde vas. Te decimos si te coge el agua.</p>
+
+    <form id="formCamino" class="form-camino">
+      <div class="buscador">
+        <label for="desde">Salgo de</label>
+        <input id="desde" type="search" autocomplete="off" placeholder="Donde estoy, Casa o una dirección">
+        <ul class="sugerencias" id="sugDesde" role="listbox" hidden></ul>
+      </div>
+      <div class="buscador">
+        <label for="hasta">Voy para</label>
+        <input id="hasta" type="search" autocomplete="off" placeholder="Dirección o lugar" required>
+        <ul class="sugerencias" id="sugHasta" role="listbox" hidden></ul>
+      </div>
+      <fieldset class="medios">
+        <legend>Voy en</legend>
+        <label><input type="radio" name="medio" value="moto" checked><span>🏍️ Moto</span></label>
+        <label><input type="radio" name="medio" value="carro"><span>🚗 Carro</span></label>
+        <label><input type="radio" name="medio" value="bus"><span>🚇 Bus o metro</span></label>
+        <label><input type="radio" name="medio" value="bici"><span>🚲 Bici</span></label>
+        <label><input type="radio" name="medio" value="pie"><span>🚶 A pie</span></label>
+      </fieldset>
+      <button class="btn prim grande" type="submit" id="btnRevisar">Revisar mi camino</button>
+    </form>
+
+    <section class="bloque" id="cuandoSalir" hidden>
+      <h2>¿Cuándo me conviene salir?</h2>
+      <div class="salidas" id="salidas"></div>
+      <p class="nota" id="resumenRuta"></p>
+    </section>
   </section>
 
   <details class="bloque">
-    <summary>Capas del mapa</summary>
-    <label class="capa"><input type="checkbox" id="verRadar" checked>Radar de SIATA<small id="estadoRadar">Buscando imágenes…</small></label>
-    <label class="capa"><input type="checkbox" id="verCalor" checked>Lluvia medida por pluviómetros<small>Estimada entre estaciones; solo se pinta donde llueve.</small></label>
-    <label class="capa"><input type="checkbox" id="verSatelite">Nubes de tormenta (satélite GOES)<small id="estadoSatelite">Infrarrojo de la NASA, cada 10 min. No depende de SIATA.</small></label>
-    <label class="capa"><input type="checkbox" id="verEstaciones" checked>Pluviómetros<small>Toca uno para ver cuánto marca.</small></label>
-    <div class="escala" aria-label="Escala de lluvia en milímetros">
+    <summary>Qué ver en el mapa</summary>
+    <label class="capa"><input type="checkbox" id="verRadar" checked>Radar<small id="estadoRadar">Muestra dónde hay nubes con lluvia. Buscando imágenes…</small></label>
+    <label class="capa"><input type="checkbox" id="verCalor" checked>Manchas de lluvia<small>Dónde están marcando lluvia los medidores. Si no llueve, no se ve nada.</small></label>
+    <label class="capa"><input type="checkbox" id="verSatelite">Nubes de tormenta desde el espacio<small id="estadoSatelite">Foto del satélite de la NASA cada 10 minutos.</small></label>
+    <label class="capa"><input type="checkbox" id="verEstaciones" checked>Medidores de lluvia<small>Puntos grises: sin lluvia. Puntos de color: está lloviendo ahí.</small></label>
+    <div class="escala" aria-label="Escala de colores de la lluvia">
       <div class="grad"></div>
-      <div class="marcas"><span>0,1 mm</span><span>1</span><span>3</span><span>5</span><span>10</span><span>20+</span></div>
+      <div class="marcas"><span>Gotitas</span><span>Lluvia</span><span>Aguacero</span></div>
     </div>
   </details>
 
-  <details class="bloque" id="detEstaciones">
-    <summary id="tituloEstaciones">Pluviómetros cercanos</summary>
-    <table>
-      <thead><tr><th>Estación</th><th class="num">Distancia</th><th class="num">mm</th></tr></thead>
-      <tbody id="tabla"></tbody>
-    </table>
+  <details class="bloque">
+    <summary>¿Cómo sabemos esto?</summary>
+    <p class="nota"><strong>Lo que está pasando ahora</strong> lo miden más de 200 medidores de lluvia de <a href="https://siata.gov.co" target="_blank" rel="noopener">SIATA</a> repartidos por el Valle de Aburrá. Es lo más confiable.</p>
+    <p class="nota"><strong>Lo que viene</strong> sale de un pronóstico por computador (<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>). Acierta casi siempre en si va a llover o no, pero puede fallar por unos minutos o unas cuadras.</p>
+    <p class="nota"><strong>Los caminos</strong> se calculan con mapas de OpenStreetMap. Las direcciones se ubican por el cruce de las calles, así que pueden quedar a una cuadra.</p>
+    <p class="nota" id="frescura"></p>
   </details>
-
-  <footer class="pie">
-    <p id="frescura"></p>
-    <p>Datos: <a href="https://siata.gov.co" target="_blank" rel="noopener">SIATA</a>,
-      <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> y
-      <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a>.
-      Se actualiza cada 5 minutos.</p>
-  </footer>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

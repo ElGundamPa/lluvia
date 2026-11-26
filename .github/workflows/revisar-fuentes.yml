@@ -1,0 +1,35 @@
+name: Revisar fuentes de datos
+
+# Todos los días a las 7:00 a. m. de Colombia (12:00 UTC), y a mano desde la pestaña Actions.
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Probar cada fuente
+        id: prueba
+        run: node scripts/revisar-fuentes.mjs
+      - name: Abrir un aviso si algo falló
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="Una fuente de datos de la app dejó de funcionar"
+          abierto=$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number')
+          if [ -n "$abierto" ]; then
+            gh issue comment "$abierto" --body-file informe.md
+          else
+            gh issue create --title "$titulo" --body-file informe.md
+          fi
